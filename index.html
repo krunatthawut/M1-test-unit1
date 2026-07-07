@@ -1,0 +1,2116 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<title>ระบบสอบออนไลน์ | ภารกิจแห่งปัญญา</title>
+<style>
+  :root{
+    --navy:#0B1D51;
+    --navy-light:#1E3A8A;
+    --navy-deep:#050B1F;
+    --cosmic1:#0A0E2E;
+    --cosmic2:#1A0F3D;
+    --cosmic3:#2D1155;
+    --maroon:#8B0000;
+    --maroon-light:#B22222;
+    --gold:#F5A623;
+    --gold-light:#FFD166;
+    --gold-deep:#C97D0E;
+    --violet:#7C3AED;
+    --violet-light:#A78BFA;
+    --cyan:#22D3EE;
+    --emerald:#0F9D58;
+    --gray:#6B7280;
+    --gray-light:#E4E7F0;
+    --bg:#EEF1F8;
+    --surface:#ffffff;
+    --ink:#1B1D2A;
+    --font-body:'Sarabun', sans-serif;
+    --font-hud:'Chakra Petch', sans-serif;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{
+    font-family:var(--font-body);
+    background:var(--bg);
+    color:var(--ink);
+  }
+  body{ padding-bottom:48px; overflow-x:hidden; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+
+  :focus-visible{ outline:3px solid var(--gold); outline-offset:2px; border-radius:4px; }
+
+  /* ============ ANTI-CHEAT: ปิดการเลือก/ลากคัดลอกข้อความระหว่างทำข้อสอบ ============ */
+  #step-exam{
+    -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none; user-select:none;
+  }
+  #step-exam img, #step-exam svg{ -webkit-user-drag:none; user-drag:none; pointer-events:auto; }
+
+  /* ============ LETTERHEAD (ทางการ / คงไว้ / ปักหมุดตลอดหน้าจอ) ============ */
+  .letterhead{
+    background:linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 100%);
+    color:#fff;
+    padding:22px 20px 0;
+    position:sticky;
+    top:0;
+    z-index:100;
+    box-shadow:0 8px 22px rgba(5,11,31,0.35);
+  }
+  .letterhead-inner{
+    max-width:860px;
+    margin:0 auto;
+    display:flex;
+    gap:16px;
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+  /* ============ CLOCK BAR: วันที่/เวลาปัจจุบัน (แสดงตลอดในหัวที่ปักหมุด) ============ */
+  .clock-bar{
+    max-width:860px;
+    margin:10px auto 0;
+    padding:8px 0 12px;
+    border-top:1px solid rgba(255,255,255,0.16);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    font-family:var(--font-hud);
+  }
+  .clock-date{
+    font-size:12px; font-weight:500;
+    color:rgba(255,255,255,0.78);
+    display:flex; align-items:center; gap:6px;
+  }
+  .clock-time{
+    font-size:13.5px; font-weight:700; letter-spacing:.5px;
+    color:var(--gold-light);
+    display:flex; align-items:center; gap:6px;
+    background:rgba(245,166,35,0.12);
+    border:1px solid rgba(245,166,35,0.3);
+    padding:3px 10px; border-radius:99px;
+  }
+  .logo-ring{
+    flex:none;
+    width:64px;
+    height:64px;
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,0.55);
+    box-shadow:0 0 0 4px rgba(245,166,35,0.18);
+    overflow:hidden;
+    background:#fff;
+  }
+  .logo-ring img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .org-text{ line-height:1.5; padding-top:2px; }
+  .org-line-sm{ font-size:12.5px; font-weight:300; color:rgba(255,255,255,0.72); }
+  .org-line-school{ font-size:19px; font-weight:700; margin:1px 0 2px; }
+  .subject-block{
+    max-width:860px;
+    margin:0 auto;
+    padding:14px 0 20px;
+  }
+  .subject-title{ font-size:17px; font-weight:600; }
+  .subject-sub{ font-size:14px; font-weight:400; color:rgba(255,255,255,0.85); margin-top:3px; }
+  .subject-teacher{ font-size:13px; font-weight:300; color:rgba(255,255,255,0.65); margin-top:8px; }
+
+  /* ============ ARENA BAND: จักรวาลแห่งภารกิจ ============ */
+  .arena{
+    position:relative;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(124,58,237,0.35), transparent 55%),
+      radial-gradient(ellipse at 85% 100%, rgba(245,166,35,0.18), transparent 50%),
+      linear-gradient(180deg, var(--cosmic1) 0%, var(--cosmic2) 55%, var(--cosmic3) 100%);
+    padding:26px 12px 10px;
+  }
+  .arena::before{
+    content:"";
+    position:absolute; left:0; right:0; bottom:-2px; height:24px;
+    background:linear-gradient(180deg, transparent, var(--bg));
+    pointer-events:none;
+  }
+  .star{
+    position:absolute;
+    width:3px; height:3px; border-radius:50%;
+    background:#fff;
+    box-shadow:0 0 6px 1px rgba(255,255,255,0.8);
+    animation:twinkle 2.6s ease-in-out infinite;
+    opacity:.4;
+  }
+  @keyframes twinkle{ 0%,100%{ opacity:.15; transform:scale(0.8); } 50%{ opacity:1; transform:scale(1.3); } }
+
+  .arena-head{
+    position:relative; z-index:2;
+    max-width:860px; margin:0 auto 18px;
+    text-align:center;
+  }
+  .arena-eyebrow{
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:var(--font-hud); font-size:11.5px; font-weight:600; letter-spacing:1.5px;
+    color:var(--gold-light); text-transform:uppercase;
+    background:rgba(245,166,35,0.12); border:1px solid rgba(245,166,35,0.35);
+    padding:4px 12px; border-radius:99px; margin-bottom:10px;
+  }
+  .arena-title{
+    font-family:var(--font-hud); font-weight:700; color:#fff;
+    font-size:24px; letter-spacing:.5px;
+    text-shadow:0 0 18px rgba(124,58,237,0.6), 0 0 4px rgba(245,166,35,0.4);
+  }
+  .arena-sub{ color:rgba(255,255,255,0.6); font-size:13px; margin-top:6px; }
+
+  /* ============ WORLD PATH (เส้นทางภารกิจ) ============ */
+  .world-path{
+    position:relative; z-index:2;
+    max-width:860px; margin:0 auto;
+    display:flex; align-items:flex-start;
+    padding:6px 6px 22px;
+  }
+  .wnode{
+    flex:1; display:flex; flex-direction:column; align-items:center; text-align:center;
+    position:relative;
+  }
+  .wnode-track{
+    position:absolute; top:21px; left:-50%; width:100%; height:4px;
+    background:rgba(255,255,255,0.12); border-radius:4px; z-index:0; overflow:hidden;
+  }
+  .wnode:first-child .wnode-track{ display:none; }
+  .wnode-track-fill{
+    position:absolute; top:0; left:0; height:100%; width:0%;
+    background:linear-gradient(90deg, var(--violet), var(--gold));
+    box-shadow:0 0 10px var(--gold);
+    transition:width .6s ease;
+  }
+  .wnode.done .wnode-track .wnode-track-fill,
+  .wnode.active .wnode-track .wnode-track-fill{ width:100%; }
+  .wnode-badge{
+    position:relative; z-index:1;
+    width:44px; height:44px; border-radius:50%;
+    background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.55);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-hud); font-weight:700; font-size:14px;
+    border:2px solid rgba(255,255,255,0.18);
+    transition:all .3s ease;
+  }
+  .wnode.active .wnode-badge{
+    background:linear-gradient(135deg, var(--violet), var(--navy-light));
+    color:#fff; border-color:var(--violet-light);
+    box-shadow:0 0 0 5px rgba(124,58,237,0.22), 0 0 18px rgba(124,58,237,0.55);
+    animation:pulseNode 1.8s ease-in-out infinite;
+  }
+  @keyframes pulseNode{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.08); } }
+  .wnode.done .wnode-badge{
+    background:linear-gradient(135deg, var(--gold), var(--gold-deep)); color:#fff;
+    border-color:var(--gold-light);
+    box-shadow:0 0 12px rgba(245,166,35,0.5);
+  }
+  .wnode-label{ font-size:11px; font-weight:500; color:rgba(255,255,255,0.45); margin-top:7px; line-height:1.3; }
+  .wnode.active .wnode-label{ color:#fff; font-weight:700; }
+  .wnode.done .wnode-label{ color:var(--gold-light); font-weight:600; }
+  .wnode svg{ width:19px; height:19px; }
+
+  /* ============ MASCOT: น้องเทคโน ============ */
+  .mascot{ display:inline-block; overflow:visible; }
+  .mascot-float{ animation:floatY 3s ease-in-out infinite; }
+  @keyframes floatY{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-7px); } }
+  .mascot .m-antenna-dot{ animation:blinkDot 1.6s ease-in-out infinite; transform-origin:center; }
+  @keyframes blinkDot{ 0%,100%{ opacity:1; } 50%{ opacity:.35; } }
+  .mascot .m-eye{ animation:blinkEye 4.2s ease-in-out infinite; transform-origin:center; }
+  @keyframes blinkEye{ 0%,92%,100%{ transform:scaleY(1); } 96%{ transform:scaleY(0.15); } }
+  .mascot .m-core{ transition:opacity .4s ease, filter .4s ease; }
+  .mascot.wave .m-arm-r{ animation:waveArm 1.1s ease-in-out infinite; transform-origin:60px 78px; }
+  @keyframes waveArm{ 0%,100%{ transform:rotate(0deg); } 50%{ transform:rotate(-35deg); } }
+  .mascot.cheer .m-arm-r{ transform:rotate(-115deg); transform-origin:60px 78px; }
+  .mascot.cheer .m-arm-l{ transform:rotate(115deg); transform-origin:40px 78px; }
+  .mascot.cheer{ animation:cheerBounce .5s ease; }
+  @keyframes cheerBounce{ 0%{ transform:scale(1); } 40%{ transform:scale(1.15); } 100%{ transform:scale(1); } }
+  .mascot .m-eye-star{ display:none; }
+  .mascot.victory .m-eye{ display:none; }
+  .mascot.victory .m-eye-star{ display:block; animation:sparkleStar 1.2s ease-in-out infinite; }
+  @keyframes sparkleStar{ 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.7; transform:scale(1.25); } }
+  .mascot.victory .m-arm-r{ transform:rotate(-130deg); transform-origin:60px 78px; }
+  .mascot.victory .m-arm-l{ transform:rotate(130deg); transform-origin:40px 78px; }
+  .mascot.victory{ animation:floatY 2.2s ease-in-out infinite; }
+  .mascot .m-flame{ opacity:0; }
+  .mascot.victory .m-flame{ opacity:1; animation:flameFlicker .5s ease-in-out infinite alternate; }
+  @keyframes flameFlicker{ from{ transform:scaleY(1) scaleX(1); } to{ transform:scaleY(1.25) scaleX(0.85); } }
+
+  .speech-bubble{
+    position:relative;
+    background:#fff; color:var(--navy);
+    border-radius:14px; padding:9px 14px;
+    font-size:12.5px; font-weight:500;
+    box-shadow:0 6px 16px rgba(0,0,0,0.18);
+    display:inline-block;
+    max-width:220px;
+  }
+  .speech-bubble::after{
+    content:"";
+    position:absolute; bottom:-7px; left:22px;
+    width:14px; height:14px; background:#fff;
+    clip-path:polygon(0 0, 100% 0, 0 100%);
+    transform:rotate(0deg);
+  }
+  .mascot-intro{
+    position:relative; z-index:2;
+    display:flex; align-items:flex-end; gap:12px;
+    justify-content:center;
+    margin-bottom:-34px;
+  }
+
+  /* ============ LAYOUT ============ */
+  .wrap{ max-width:860px; margin:0 auto; padding:24px 16px; }
+  .panel{
+    background:var(--surface);
+    border-radius:16px;
+    border:1px solid var(--gray-light);
+    padding:44px 26px 28px;
+    box-shadow:0 12px 32px rgba(11,29,81,0.12);
+    animation:panelIn .35s ease;
+    position:relative;
+  }
+  @keyframes panelIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+  .hidden{ display:none !important; }
+
+  h1.h-title{ font-family:var(--font-hud); font-size:21px; font-weight:700; color:var(--navy); margin-bottom:6px; letter-spacing:.2px; text-align:center; }
+  .h-sub{ font-size:14px; color:var(--gray); margin-bottom:22px; line-height:1.7; text-align:center; }
+
+  label.field-label{ font-size:13.5px; font-weight:500; color:var(--ink); display:block; margin-bottom:6px; }
+  input[type=text]{
+    width:100%;
+    padding:13px 14px;
+    font-family:var(--font-body);
+    font-size:16px;
+    border:1.5px solid var(--gray-light);
+    border-radius:9px;
+    margin-bottom:14px;
+    outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input[type=text]:focus{ border-color:var(--violet); box-shadow:0 0 0 3px rgba(124,58,237,0.12); }
+
+  /* ============ OTP LOGIN INPUT (5 หลัก ตัวเลขล้วน) ============ */
+  .otp-group{
+    display:flex; gap:10px; justify-content:center;
+    margin:4px 0 20px;
+  }
+  .otp-box{
+    width:52px; height:60px;
+    text-align:center;
+    font-family:var(--font-hud);
+    font-size:26px; font-weight:700;
+    color:var(--navy);
+    border:2px solid var(--gray-light);
+    border-radius:12px;
+    outline:none;
+    background:var(--surface);
+    transition:border-color .15s, box-shadow .15s, transform .1s;
+    caret-color:var(--violet);
+  }
+  .otp-box:focus{
+    border-color:var(--violet);
+    box-shadow:0 0 0 4px rgba(124,58,237,0.16);
+    transform:translateY(-2px);
+  }
+  .otp-box.filled{ border-color:var(--gold-deep); background:#fff8ec; }
+  .otp-box.otp-shake{ animation:shakeIn .35s ease; border-color:var(--maroon); }
+  @media (max-width:380px){
+    .otp-box{ width:44px; height:52px; font-size:22px; }
+    .otp-group{ gap:7px; }
+  }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    font-family:var(--font-body);
+    font-size:15.5px; font-weight:600;
+    padding:14px 22px;
+    border-radius:9px;
+    border:none;
+    cursor:pointer;
+    width:100%;
+    transition:background .15s, transform .05s, box-shadow .15s;
+  }
+  .btn:active{ transform:scale(0.98); }
+  .btn-primary{ background:linear-gradient(135deg, var(--navy), var(--violet)); color:#fff; box-shadow:0 6px 18px rgba(124,58,237,0.28); }
+  .btn-primary:hover{ box-shadow:0 8px 22px rgba(124,58,237,0.42); }
+  .btn-submit{ background:linear-gradient(135deg, var(--maroon), var(--maroon-light)); color:#fff; box-shadow:0 6px 18px rgba(139,0,0,0.28); }
+  .btn-submit:hover{ box-shadow:0 8px 22px rgba(139,0,0,0.4); }
+  .btn-ghost{ background:var(--surface); color:var(--navy); border:1.5px solid var(--gray-light); box-shadow:none; width:auto; padding:12px 18px; }
+  .btn-ghost:hover{ border-color:var(--violet-light); background:#f8f7ff; }
+  .btn-secondary{ background:linear-gradient(135deg, var(--violet), var(--violet-light)); color:#fff; width:auto; padding:12px 20px; box-shadow:0 6px 16px rgba(124,58,237,0.24); }
+  .btn-secondary:hover{ box-shadow:0 8px 20px rgba(124,58,237,0.36); }
+  .btn:disabled{ background:#c7c7cc; cursor:not-allowed; box-shadow:none; }
+
+  .msg-error{
+    background:#fbe8e8; color:var(--maroon);
+    border:1px solid #eec6c6;
+    padding:12px 14px; border-radius:9px; margin-bottom:14px; font-size:13.5px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    animation:shakeIn .35s ease;
+  }
+  @keyframes shakeIn{ 0%{ transform:translateX(0); } 25%{ transform:translateX(-4px); } 50%{ transform:translateX(4px); } 75%{ transform:translateX(-2px); } 100%{ transform:translateX(0); } }
+  .msg-error button{
+    font-family:var(--font-body); font-size:12.5px; font-weight:600;
+    background:var(--maroon); color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; flex:none;
+  }
+
+  /* ============ PLAYER STAT CARD (เดิม เก็บไว้เผื่ออ้างอิง) ============ */
+  .player-card{
+    background:linear-gradient(135deg, var(--navy) 0%, var(--cosmic2) 100%);
+    border-radius:16px;
+    padding:22px 20px;
+    color:#fff;
+    margin-bottom:20px;
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    border:1px solid rgba(124,58,237,0.35);
+  }
+  .player-card::after{
+    content:"";
+    position:absolute; right:-30px; top:-30px; width:150px; height:150px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(124,58,237,0.35), transparent 70%);
+  }
+  .player-avatar-ring{
+    flex:none; position:relative; z-index:1;
+    width:60px; height:60px;
+  }
+  .player-info{ position:relative; z-index:1; line-height:1.6; }
+  .player-info .p-tag{ font-family:var(--font-hud); font-size:10.5px; font-weight:600; letter-spacing:1px; color:var(--gold-light); text-transform:uppercase; }
+  .player-info .p-name{ font-size:16px; font-weight:700; }
+  .player-info .p-meta{ font-size:13px; color:rgba(255,255,255,0.75); }
+  .player-info .p-meta b{ color:var(--gold-light); font-weight:600; }
+
+  /* ============ ID CARD: บัตรประจำตัวผู้เข้าสอบ (นามบัตร) ============ */
+  .id-card{
+    position:relative;
+    background:linear-gradient(135deg, var(--navy) 0%, var(--cosmic2) 55%, var(--cosmic3) 100%);
+    border-radius:18px;
+    overflow:hidden;
+    color:#fff;
+    margin-bottom:22px;
+    border:1px solid rgba(124,58,237,0.4);
+    box-shadow:0 14px 32px rgba(11,29,81,0.22);
+  }
+  .id-card::after{
+    content:"";
+    position:absolute; right:-40px; top:-40px; width:180px; height:180px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(124,58,237,0.4), transparent 70%);
+    pointer-events:none;
+  }
+  .id-card-strip{
+    position:relative; z-index:1;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:11px 18px;
+    background:rgba(0,0,0,0.18);
+    border-bottom:1px dashed rgba(255,255,255,0.25);
+  }
+  .id-card-strip-label{
+    font-family:var(--font-hud); font-size:11px; font-weight:700;
+    letter-spacing:1px; text-transform:uppercase; color:var(--gold-light);
+  }
+  .id-card-strip-chip{ font-size:15px; }
+  .id-card-body{
+    position:relative; z-index:1;
+    display:flex; align-items:flex-start; gap:16px;
+    padding:18px 18px 20px;
+    flex-wrap:wrap;
+  }
+  .id-card-avatar{
+    flex:none; width:64px; height:64px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.08);
+    border:2px solid rgba(255,255,255,0.4);
+    box-shadow:0 0 0 4px rgba(245,166,35,0.18);
+    overflow:hidden;
+  }
+  .id-card-info{ flex:1; min-width:180px; line-height:1.6; }
+  .id-card-name{ font-size:17px; font-weight:700; margin-bottom:8px; word-break:break-word; }
+  .id-card-row{
+    display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;
+    font-size:13px; padding:4px 0;
+    border-bottom:1px solid rgba(255,255,255,0.1);
+  }
+  .id-card-row:last-child{ border-bottom:none; }
+  .id-card-key{ flex:none; min-width:96px; color:rgba(255,255,255,0.62); font-weight:400; }
+  .id-card-val{ color:var(--gold-light); font-weight:600; }
+  .id-card-watermark{
+    position:absolute; right:12px; bottom:6px; font-size:46px;
+    opacity:.08; z-index:0; pointer-events:none;
+  }
+  @media (max-width:420px){
+    .id-card-body{ flex-direction:column; align-items:center; text-align:center; }
+    .id-card-key{ min-width:0; }
+    .id-card-row{ justify-content:center; }
+  }
+
+  /* ============ INSTRUCTIONS POPUP (คำอธิบายการสอบ) ============ */
+  .instruction-list{
+    text-align:left; margin:14px 0 4px;
+    list-style:none; counter-reset:instr;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .instruction-list li{
+    counter-increment:instr;
+    display:flex; gap:10px; align-items:flex-start;
+    font-size:13.5px; line-height:1.65; color:var(--ink);
+    background:#f5f6fb; border-radius:10px; padding:10px 12px;
+  }
+  .instruction-list li::before{
+    content:counter(instr);
+    flex:none; width:22px; height:22px; border-radius:50%;
+    background:linear-gradient(135deg, var(--navy), var(--violet));
+    color:#fff; font-family:var(--font-hud); font-weight:700; font-size:12px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .instruction-list li.warn-item{ background:#fbe8e8; }
+  .instruction-list li.warn-item::before{ background:linear-gradient(135deg, var(--maroon), var(--maroon-light)); }
+  .link-btn{
+    background:none; border:none; cursor:pointer;
+    color:var(--violet); font-size:12.5px; font-weight:600;
+    text-decoration:underline; margin:0 auto 4px; display:block;
+    font-family:var(--font-body);
+  }
+
+  /* ============ EXAM HUD ============ */
+  .exam-top-bar{
+    position:sticky; top:var(--letterhead-h, 96px); z-index:90;
+    background:rgba(255,255,255,0.97);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--gray-light);
+    padding:12px 16px;
+    margin:-44px -26px 20px;
+    border-radius:16px 16px 0 0;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .hud-mascot{ flex:none; width:44px; height:44px; }
+  .hud-mascot svg{ width:44px; height:44px; }
+  .hud-ring-wrap{ flex:none; width:46px; height:46px; position:relative; }
+  .hud-ring-wrap svg{ transform:rotate(-90deg); width:46px; height:46px; }
+  .hud-ring-bg{ fill:none; stroke:var(--gray-light); stroke-width:5; }
+  .hud-ring-fill{ fill:none; stroke:var(--gold); stroke-width:5; stroke-linecap:round; transition:stroke-dashoffset .35s ease; }
+  .hud-ring-pct{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-hud); font-size:11.5px; font-weight:700; color:var(--navy);
+  }
+  .hud-mid{ flex:1; min-width:0; }
+  .hud-title-row{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .hud-title{ font-size:12.5px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hud-count{ font-size:12px; color:var(--gray); flex:none; }
+  .hud-count b{ font-family:var(--font-hud); color:var(--navy); }
+  .hud-combo-row{ display:flex; align-items:center; gap:6px; margin-top:5px; }
+  .hud-combo-label{ font-size:11px; color:var(--gray-deep,var(--gray)); flex:none; display:flex; align-items:center; gap:3px; }
+  .hud-combo-label b{ font-family:var(--font-hud); color:var(--gold-deep); }
+  .combo-track{ flex:1; height:6px; background:var(--gray-light); border-radius:99px; overflow:hidden; position:relative; }
+  .combo-fill{ height:100%; width:0%; background:linear-gradient(90deg, var(--gold-deep), var(--gold), var(--gold-light)); border-radius:99px; transition:width .3s ease; box-shadow:0 0 8px rgba(245,166,35,0.6); }
+  .hud-timer-wrap{ display:flex; align-items:center; gap:5px; flex:none; }
+  .hud-timer-label{ font-size:10px; color:var(--gray); }
+  .hud-timer{ font-size:12px; font-weight:700; color:var(--navy); flex:none; font-family:var(--font-hud); padding:2px 8px; border-radius:99px; background:var(--gray-light); transition:background .3s, color .3s; }
+  .hud-timer.timer-warn{ background:rgba(245,166,35,0.18); color:var(--gold-deep); animation:pulseNode 1.4s ease-in-out infinite; }
+  .hud-timer.timer-danger{ background:rgba(139,0,0,0.14); color:var(--maroon); animation:pulseNode 1s ease-in-out infinite; }
+  .hud-actions{ flex:none; display:flex; gap:6px; }
+  .icon-btn{
+    width:36px; height:36px; border-radius:50%;
+    border:1.5px solid var(--gray-light); background:#fff;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; color:var(--gray); transition:all .15s;
+  }
+  .icon-btn:hover{ border-color:var(--violet); color:var(--violet); }
+  .icon-btn svg{ width:17px; height:17px; }
+  .icon-btn.muted{ color:var(--maroon); border-color:#eec6c6; }
+
+  .qnav{ display:flex; flex-wrap:wrap; gap:7px; margin-bottom:22px; }
+  .qnav-dot{
+    width:32px; height:32px;
+    border-radius:8px;
+    background:var(--gray-light);
+    color:var(--gray);
+    display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; font-weight:600;
+    font-family:var(--font-hud);
+    border:none; cursor:pointer;
+    transition:all .15s;
+  }
+  .qnav-dot:hover{ transform:translateY(-2px); }
+  .qnav-dot.answered{ background:linear-gradient(135deg, var(--navy), var(--violet)); color:#fff; }
+  .qnav-dot.current{ box-shadow:0 0 0 2px var(--gold); }
+
+  .question{
+    scroll-margin-top:110px;
+  }
+  .question-card{
+    background:var(--surface);
+    border:1.5px solid var(--gray-light);
+    border-radius:16px;
+    padding:22px 20px;
+    box-shadow:0 10px 26px rgba(11,29,81,0.08);
+    animation:cardIn .3s ease;
+  }
+  @keyframes cardIn{ from{ opacity:0; transform:translateX(14px); } to{ opacity:1; transform:none; } }
+  .q-head{ display:flex; gap:12px; align-items:flex-start; margin-bottom:14px; }
+  .q-badge{
+    flex:none;
+    padding:0 10px; height:30px; border-radius:15px;
+    background:var(--navy); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; font-weight:700; font-family:var(--font-hud);
+    transition:background .2s;
+    white-space:nowrap;
+  }
+  .question.is-answered .q-badge{ background:linear-gradient(135deg, var(--gold-deep), var(--gold)); }
+  .q-text{ font-size:15.5px; font-weight:500; line-height:1.65; padding-top:4px; }
+
+  .choices{ display:grid; gap:9px; }
+  .choice{
+    display:flex; align-items:center; gap:12px;
+    padding:12px 14px;
+    border:1.5px solid var(--gray-light);
+    border-radius:10px;
+    cursor:pointer;
+    font-size:14.5px;
+    transition:border-color .12s, background .12s, transform .08s;
+    position:relative;
+  }
+  .choice:hover{ border-color:var(--violet-light); background:#f8f7ff; }
+  .choice:active{ transform:scale(0.99); }
+  .choice.selected{ border-color:var(--gold-deep); background:#fff8ec; }
+  .choice input{ position:absolute; opacity:0; pointer-events:none; }
+  .choice-key{
+    flex:none; width:26px; height:26px; border-radius:7px;
+    background:var(--gray-light); color:var(--gray);
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; font-family:var(--font-hud);
+    transition:all .15s;
+  }
+  .choice.selected .choice-key{ background:var(--gold); color:#fff; }
+  .choice-check{ margin-left:auto; flex:none; width:18px; height:18px; opacity:0; transform:scale(0.5); transition:all .18s; color:var(--gold-deep); }
+  .choice.selected .choice-check{ opacity:1; transform:scale(1); }
+
+  @keyframes pop{ 0%{ transform:scale(1); } 40%{ transform:scale(1.03); } 100%{ transform:scale(1); } }
+  .choice.selected{ animation:pop .18s ease; }
+
+  .submit-zone{ margin-top:10px; padding-top:22px; border-top:2px solid var(--gray-light); }
+  .submit-hint{ font-size:13px; color:var(--gray); text-align:center; margin-top:10px; }
+  .kbd-hint{ font-size:12px; color:var(--gray); text-align:center; margin-top:14px; }
+  .kbd-hint kbd{ background:var(--gray-light); border-radius:4px; padding:1px 6px; font-family:var(--font-hud); font-size:11px; }
+
+  .card-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    margin-top:16px;
+  }
+  .card-nav-info{
+    font-family:var(--font-hud); font-size:12.5px; font-weight:600;
+    color:var(--gray); flex:none; white-space:nowrap;
+  }
+  .card-nav .btn-ghost:disabled, .card-nav .btn-secondary:disabled{ opacity:.45; cursor:not-allowed; box-shadow:none; }
+
+  /* ============ RESULT: ชัยชนะ ============ */
+  .result-wrap{ text-align:center; padding:6px 6px 6px; position:relative; }
+  #confettiCanvas{ position:fixed; inset:0; pointer-events:none; z-index:40; }
+  .victory-rays{
+    position:absolute; top:-40px; left:50%; transform:translateX(-50%);
+    width:340px; height:340px;
+    background:conic-gradient(from 0deg, rgba(245,166,35,0.16), transparent 12%, rgba(124,58,237,0.14), transparent 24%, rgba(245,166,35,0.16), transparent 36%, rgba(124,58,237,0.14), transparent 48%, rgba(245,166,35,0.16), transparent 60%, rgba(124,58,237,0.14), transparent 72%, rgba(245,166,35,0.16), transparent 84%, rgba(124,58,237,0.14), transparent 96%);
+    border-radius:50%;
+    animation:spinRays 16s linear infinite;
+    z-index:0;
+    pointer-events:none;
+  }
+  @keyframes spinRays{ to{ transform:translateX(-50%) rotate(360deg); } }
+  .mascot-result-wrap{ position:relative; z-index:1; margin-bottom:8px; }
+  .mascot-result-wrap svg{ width:120px; height:120px; }
+
+  .result-medal{
+    width:80px; height:80px; border-radius:50%;
+    background:linear-gradient(135deg, var(--gold-light), var(--gold-deep));
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    margin:0 auto 14px;
+    font-size:20px; font-weight:700; font-family:var(--font-hud);
+    box-shadow:0 8px 24px rgba(201,125,14,0.35), 0 0 0 6px rgba(245,166,35,0.15);
+    transform:scale(0);
+    animation:medalIn .55s cubic-bezier(.34,1.56,.64,1) .15s forwards;
+    position:relative; overflow:hidden;
+    z-index:1;
+  }
+  .result-medal::after{
+    content:"";
+    position:absolute; top:-100%; left:-30%; width:40%; height:300%;
+    background:linear-gradient(120deg, transparent, rgba(255,255,255,0.7), transparent);
+    transform:rotate(20deg);
+    animation:shine 2.6s ease-in-out 1.2s infinite;
+  }
+  @keyframes shine{ 0%{ top:-100%; } 40%,100%{ top:120%; } }
+  .result-medal svg{ width:38px; height:38px; }
+  @keyframes medalIn{ to{ transform:scale(1); } }
+  .result-rank{
+    font-family:var(--font-hud); font-size:15px; font-weight:700; letter-spacing:.5px;
+    color:var(--gold-deep); text-transform:uppercase; margin-bottom:2px;
+    opacity:0; animation:fadeUp .4s ease .5s forwards;
+    position:relative; z-index:1;
+  }
+  .result-headline{
+    font-family:var(--font-hud); font-weight:700; font-size:26px;
+    background:linear-gradient(90deg, var(--gold-deep), var(--gold), var(--violet));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 0 24px rgba(245,166,35,0.35);
+    margin-bottom:8px;
+    opacity:0; animation:fadeUp .4s ease .35s forwards;
+    position:relative; z-index:1;
+  }
+  .result-name{ font-size:15px; color:var(--gray); margin-bottom:6px; opacity:0; animation:fadeUp .4s ease .6s forwards; position:relative; z-index:1; }
+  .result-score{ font-family:var(--font-hud); font-size:50px; font-weight:700; color:var(--navy); line-height:1.2; opacity:0; animation:fadeUp .4s ease .7s forwards; position:relative; z-index:1; }
+  .result-score span.of{ font-size:22px; color:var(--gray); font-weight:500; font-family:var(--font-body); }
+  @keyframes fadeUp{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+  .result-stars{ margin-top:10px; opacity:0; animation:fadeUp .4s ease .85s forwards; position:relative; z-index:1; }
+  .result-stars svg{ width:26px; height:26px; margin:0 2px; color:var(--gray-light); transition:color .25s; }
+  .result-stars svg.lit{ color:var(--gold); filter:drop-shadow(0 0 6px rgba(245,166,35,0.7)); }
+  .result-title{ font-size:14.5px; color:var(--ink); font-weight:600; margin-top:10px; opacity:0; animation:fadeUp .4s ease .95s forwards; position:relative; z-index:1; }
+  .result-note{
+    margin-top:22px;
+    background:#f5f6fb;
+    border-radius:9px;
+    padding:14px 16px;
+    font-size:13.5px;
+    color:var(--gray);
+    line-height:1.7;
+    opacity:0; animation:fadeUp .4s ease 1.05s forwards;
+    position:relative; z-index:1;
+  }
+
+  /* ============ TOAST / LEVEL-UP BANNER ============ */
+  .toast-stack{
+    position:fixed; top:16px; left:50%; transform:translateX(-50%);
+    z-index:60; display:flex; flex-direction:column; gap:8px; align-items:center;
+    width:100%; max-width:360px; padding:0 12px;
+  }
+  .toast{
+    background:linear-gradient(135deg, var(--navy), var(--violet));
+    color:#fff; border-radius:12px; padding:11px 14px;
+    display:flex; align-items:center; gap:10px;
+    font-size:13px; font-weight:600;
+    box-shadow:0 10px 26px rgba(45,17,85,0.4);
+    border:1px solid rgba(245,166,35,0.5);
+    animation:toastIn .35s cubic-bezier(.34,1.56,.64,1), toastOut .3s ease 2.7s forwards;
+    width:100%;
+  }
+  .toast-icon{ flex:none; width:30px; height:30px; border-radius:50%; background:var(--gold); display:flex; align-items:center; justify-content:center; color:var(--navy-deep); }
+  .toast-icon svg{ width:16px; height:16px; }
+  .toast-label{ font-family:var(--font-hud); font-size:10px; letter-spacing:1px; color:var(--gold-light); display:block; text-transform:uppercase; }
+  @keyframes toastIn{ from{ opacity:0; transform:translateY(-18px) scale(.9); } to{ opacity:1; transform:none; } }
+  @keyframes toastOut{ to{ opacity:0; transform:translateY(-10px) scale(.96); } }
+
+  .loading-overlay{
+    position:fixed; inset:0; background:rgba(5,11,31,0.55);
+    display:flex; align-items:center; justify-content:center;
+    z-index:70;
+  }
+  .loading-box{
+    background:#fff; padding:22px 30px; border-radius:12px;
+    font-size:14.5px; color:var(--navy); font-weight:500;
+    display:flex; align-items:center; gap:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+  }
+  .spinner{
+    width:20px; height:20px; border-radius:50%;
+    border:3px solid var(--gray-light); border-top-color:var(--gold);
+    animation:spin .7s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ============ MODAL (Popup แจ้งเตือน/ยืนยัน) ============ */
+  .modal-overlay{
+    position:fixed; inset:0; z-index:90;
+    background:rgba(5,11,31,0.62);
+    backdrop-filter:blur(2px);
+    display:flex; align-items:center; justify-content:center;
+    padding:18px;
+    opacity:0; transition:opacity .18s ease;
+  }
+  .modal-overlay.show{ opacity:1; }
+  .modal-box{
+    background:var(--surface);
+    border-radius:18px;
+    max-width:420px; width:100%;
+    max-height:86vh; overflow-y:auto;
+    padding:28px 24px 22px;
+    box-shadow:0 24px 60px rgba(5,11,31,0.4);
+    text-align:center;
+    transform:translateY(14px) scale(0.97); opacity:0;
+    transition:transform .2s ease, opacity .2s ease;
+  }
+  .modal-overlay.show .modal-box{ transform:translateY(0) scale(1); opacity:1; }
+  .modal-icon{
+    width:56px; height:56px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px; margin:0 auto 14px;
+  }
+  .modal-icon-info{ background:linear-gradient(135deg, var(--violet), var(--navy-light)); }
+  .modal-icon-warn{ background:linear-gradient(135deg, var(--gold), var(--gold-deep)); }
+  .modal-icon-danger{ background:linear-gradient(135deg, var(--maroon), var(--maroon-light)); }
+  .modal-icon-success{ background:linear-gradient(135deg, var(--emerald), #0c7a45); }
+  .modal-title{ font-family:var(--font-hud); font-size:18.5px; font-weight:700; color:var(--navy); margin-bottom:8px; }
+  .modal-message{ font-size:14px; color:var(--gray-deep,var(--gray)); line-height:1.7; margin-bottom:6px; }
+  .modal-actions{ display:flex; gap:10px; margin-top:20px; }
+  .modal-actions .btn{ width:auto; flex:1; padding:12px 16px; }
+  .review-list{
+    text-align:left; margin-top:16px; max-height:38vh; overflow-y:auto;
+    border:1px solid var(--gray-light); border-radius:12px; padding:6px;
+  }
+  .review-row{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 8px; border-bottom:1px solid var(--gray-light);
+    font-size:13px;
+  }
+  .review-row:last-child{ border-bottom:none; }
+  .review-no{ flex:none; font-family:var(--font-hud); font-size:11.5px; color:var(--gray); width:44px; }
+  .review-badge{
+    flex:none; width:26px; height:26px; border-radius:7px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-hud); font-size:11.5px; font-weight:700;
+    background:var(--gray-light); color:var(--gray);
+  }
+  .review-badge.answered{ background:linear-gradient(135deg, var(--navy), var(--violet)); color:#fff; }
+  .review-badge.unanswered{ background:#fbe8e8; color:var(--maroon); }
+  .review-text{ flex:1; color:var(--ink); line-height:1.5; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+
+
+  /* ============ RESPONSIVE: แท็บเล็ต / iPad ============ */
+  @media (min-width:481px) and (max-width:900px){
+    .wrap{ max-width:92%; }
+    .letterhead-inner{ max-width:92%; }
+    .subject-block{ max-width:92%; }
+    .clock-bar{ max-width:92%; }
+    .arena-head, .world-path{ max-width:92%; }
+    .id-card-avatar{ width:58px; height:58px; }
+  }
+  /* ============ RESPONSIVE: จอกว้างมาก (จอคอมพิวเตอร์/มอนิเตอร์ใหญ่) ============ */
+  @media (min-width:1200px){
+    .wrap{ max-width:920px; }
+  }
+
+  @media (max-width:480px){
+    .panel{ padding:40px 16px 22px; }
+    .org-line-school{ font-size:16px; }
+    .subject-title{ font-size:15px; }
+    .choices{ margin-left:0; }
+    .exam-top-bar{ margin:-40px -16px 18px; padding:10px 12px; }
+    .wnode-label{ font-size:9.5px; }
+    .hud-title{ max-width:100px; }
+    .result-score{ font-size:42px; }
+    .arena-title{ font-size:19px; }
+    .mascot-intro svg{ width:78px; height:78px; }
+    .result-headline{ font-size:21px; }
+    .victory-rays{ width:260px; height:260px; }
+    .modal-actions{ flex-direction:column; }
+    .clock-bar{ font-size:10.5px; padding:6px 0 10px; }
+    .clock-date{ font-size:10.5px; }
+    .clock-time{ font-size:12px; padding:2px 8px; }
+    .logo-ring{ width:48px; height:48px; }
+    .hud-timer-label{ display:none; }
+    .id-card-body{ padding:14px 14px 16px; }
+    .id-card-name{ font-size:15.5px; }
+  }
+
+  @media (max-width:340px){
+    .clock-bar{ flex-direction:column; align-items:flex-start; gap:4px; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="letterhead">
+    <div class="letterhead-inner">
+      <div class="logo-ring">
+        <img src="https://img2.pic.in.th/logophiman.jpg" alt="ตราโรงเรียนพิมานพิทยาสรรค์">
+      </div>
+      <div class="org-text">
+        <div class="org-line-sm">กระทรวงศึกษาธิการ</div>
+        <div class="org-line-sm">สำนักงานคณะกรรมการการศึกษาขั้นพื้นฐาน</div>
+        <div class="org-line-sm">สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาสงขลา สตูล</div>
+        <div class="org-line-school">โรงเรียนพิมานพิทยาสรรค์</div>
+      </div>
+    </div>
+    <div class="subject-block">
+      <div class="subject-title">ระบบสอบรายวิชาเทคโนโลยี (การออกแบบและเทคโนโลยี) ชั้นมัธยมศึกษาปีที่ 1</div>
+      <div class="subject-sub">แบบทดสอบประจำหน่วยการเรียนรู้ หน่วยที่ 1 เรื่อง เทคโนโลยีในชีวิตประจำวัน</div>
+      <div class="subject-teacher">ผู้สอน: นายณัฐวุฒิ โตะแปเราะ</div>
+    </div>
+    <div class="clock-bar" aria-live="off">
+      <span class="clock-date" id="clockDate">-</span>
+      <span class="clock-time">🕒 <span id="clockTime">--:--:--</span></span>
+    </div>
+  </header>
+
+  <div class="arena">
+    <!-- ดวงดาวตกแต่ง -->
+    <span class="star" style="top:12%; left:8%; animation-delay:.2s;"></span>
+    <span class="star" style="top:30%; left:18%; animation-delay:1.1s;"></span>
+    <span class="star" style="top:15%; left:32%; animation-delay:.6s;"></span>
+    <span class="star" style="top:60%; left:5%; animation-delay:1.6s;"></span>
+    <span class="star" style="top:22%; left:48%; animation-delay:.3s;"></span>
+    <span class="star" style="top:70%; left:15%; animation-delay:2s;"></span>
+    <span class="star" style="top:10%; left:62%; animation-delay:.8s;"></span>
+    <span class="star" style="top:45%; left:72%; animation-delay:1.3s;"></span>
+    <span class="star" style="top:18%; left:85%; animation-delay:.5s;"></span>
+    <span class="star" style="top:55%; left:92%; animation-delay:1.8s;"></span>
+    <span class="star" style="top:75%; left:55%; animation-delay:.9s;"></span>
+    <span class="star" style="top:35%; left:38%; animation-delay:1.4s;"></span>
+    <span class="star" style="top:8%; left:75%; animation-delay:2.2s;"></span>
+    <span class="star" style="top:65%; left:80%; animation-delay:.4s;"></span>
+    <span class="star" style="top:40%; left:60%; animation-delay:1.7s;"></span>
+
+    <div class="arena-head">
+      <div class="arena-eyebrow">⚡ Learning Quest</div>
+      <div class="arena-title">ภารกิจแห่งปัญญา</div>
+      <div class="arena-sub">ผจญภัยไปกับน้องเทคโน พิชิตทุกด่านของแบบทดสอบ</div>
+    </div>
+
+    <nav class="world-path" id="worldPath">
+      <div class="wnode active" data-step="1">
+        <div class="wnode-track"><div class="wnode-track-fill"></div></div>
+        <div class="wnode-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="wnode-label">ยืนยันตัวตน</div>
+      </div>
+      <div class="wnode" data-step="2">
+        <div class="wnode-track"><div class="wnode-track-fill"></div></div>
+        <div class="wnode-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M15 9h3M15 13h3M6 17h12"/></svg>
+        </div>
+        <div class="wnode-label">ตรวจสอบข้อมูล</div>
+      </div>
+      <div class="wnode" data-step="3">
+        <div class="wnode-track"><div class="wnode-track-fill"></div></div>
+        <div class="wnode-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </div>
+        <div class="wnode-label">ทำแบบทดสอบ</div>
+      </div>
+      <div class="wnode" data-step="4">
+        <div class="wnode-track"><div class="wnode-track-fill"></div></div>
+        <div class="wnode-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0Z"/><path d="M7 5H4a1 1 0 0 0-1 1c0 2.5 1.5 4 4 4M17 5h3a1 1 0 0 1 1 1c0 2.5-1.5 4-4 4"/></svg>
+        </div>
+        <div class="wnode-label">ผลการทดสอบ</div>
+      </div>
+    </nav>
+  </div>
+
+  <div class="wrap">
+
+    <div class="mascot-intro" id="mascotIntroLogin">
+      <div id="mascotLoginSlot"></div>
+      <div class="speech-bubble" id="loginBubble">สวัสดี! กรอกรหัสประจำตัวเพื่อเริ่มภารกิจกันเลย</div>
+    </div>
+
+    <div class="panel">
+
+      <section id="step-login">
+        <h1 class="h-title">เริ่มต้นภารกิจของคุณ</h1>
+        <p class="h-sub">กรุณากรอกรหัสประจำตัวนักเรียนเพื่อเข้าสู่แบบทดสอบ ระบบอนุญาตให้ทำแบบทดสอบนี้ได้เพียง 1 ครั้งเท่านั้น</p>
+        <button type="button" class="link-btn" id="btnShowInstructions">📋 ดูคำอธิบายการสอบอีกครั้ง</button>
+        <div id="login-error"></div>
+        <label class="field-label otp-label" id="otpFieldLabel">รหัสประจำตัวนักเรียน (5 หลัก)</label>
+        <div class="otp-group" id="otpGroup" role="group" aria-labelledby="otpFieldLabel">
+          <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-idx="0" aria-label="หลักที่ 1">
+          <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-idx="1" aria-label="หลักที่ 2">
+          <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-idx="2" aria-label="หลักที่ 3">
+          <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-idx="3" aria-label="หลักที่ 4">
+          <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-idx="4" aria-label="หลักที่ 5">
+        </div>
+        <button class="btn btn-primary" id="btnCheck">
+          <span>ตรวจสอบข้อมูล</span>
+        </button>
+      </section>
+
+      <section id="step-confirm" class="hidden">
+        <h1 class="h-title">ยืนยันข้อมูลผู้เข้าสอบ</h1>
+        <p class="h-sub">โปรดตรวจสอบความถูกต้องของข้อมูลก่อนเริ่มภารกิจ เมื่อกดเริ่มทำแบบทดสอบแล้วจะไม่สามารถย้อนกลับหรือทำซ้ำได้</p>
+        <div id="confirm-error"></div>
+
+        <div class="id-card">
+          <div class="id-card-strip">
+            <span class="id-card-strip-label">บัตรประจำตัวผู้เข้าสอบ</span>
+            <span class="id-card-strip-chip">🎫</span>
+          </div>
+          <div class="id-card-body">
+            <div class="id-card-avatar" id="playerAvatarSlot"></div>
+            <div class="id-card-info">
+              <div class="id-card-name" id="playerName">-</div>
+              <div class="id-card-row"><span class="id-card-key">รหัสประจำตัว</span><span class="id-card-val" id="playerId">-</span></div>
+              <div class="id-card-row"><span class="id-card-key">ห้องเรียน</span><span class="id-card-val" id="playerClass">-</span></div>
+              <div class="id-card-row"><span class="id-card-key">เวลาที่ใช้สอบ</span><span class="id-card-val">30 นาที</span></div>
+            </div>
+          </div>
+          <div class="id-card-watermark">⚡</div>
+        </div>
+
+        <button class="btn btn-primary" id="btnStart">
+          <span>เริ่มภารกิจ</span>
+        </button>
+      </section>
+
+      <section id="step-exam" class="hidden">
+        <div class="exam-top-bar">
+          <div class="hud-mascot" id="hudMascotSlot"></div>
+          <div class="hud-ring-wrap">
+            <svg viewBox="0 0 52 52">
+              <circle class="hud-ring-bg" cx="26" cy="26" r="22"></circle>
+              <circle class="hud-ring-fill" id="hudRing" cx="26" cy="26" r="22" stroke-dasharray="138.2" stroke-dashoffset="138.2"></circle>
+            </svg>
+            <div class="hud-ring-pct" id="hudRingPct">0%</div>
+          </div>
+          <div class="hud-mid">
+            <div class="hud-title-row">
+              <div class="hud-title">หน่วยที่ 1: การเปลี่ยนแปลงทางเทคโนโลยี</div>
+              <div class="hud-count">ตอบแล้ว <b id="answeredCount">0</b>/<span id="totalCount">0</span></div>
+            </div>
+            <div class="hud-combo-row">
+              <span class="hud-combo-label">🔥 คอมโบ <b id="streakCount">0</b></span>
+              <div class="combo-track"><div class="combo-fill" id="comboFill"></div></div>
+              <span class="hud-timer-wrap">
+                <span class="hud-timer-label">เหลือเวลา</span>
+                <span class="hud-timer" id="timerDisplay">30:00</span>
+              </span>
+            </div>
+          </div>
+          <div class="hud-actions">
+            <button class="icon-btn" id="btnMute" title="เปิด/ปิดเสียง">
+              <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+              <svg id="soundIconOff" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4Z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="qnav" id="qnav"></div>
+        <div id="questions"></div>
+        <div class="card-nav">
+          <button class="btn btn-ghost" id="btnPrev" type="button">← ก่อนหน้า</button>
+          <div class="card-nav-info" id="cardNavInfo">ข้อ 1 / 1</div>
+          <button class="btn btn-secondary" id="btnNext" type="button">ถัดไป →</button>
+        </div>
+        <div class="submit-zone">
+          <div id="submit-error"></div>
+          <button class="btn btn-submit" id="btnSubmit" disabled>
+            <span>ส่งคำตอบ</span>
+          </button>
+          <div class="submit-hint" id="submitHint">ตอบให้ครบทุกข้อจึงจะสามารถส่งคำตอบได้</div>
+          <div class="kbd-hint">เคล็ดลับ: กด <kbd>1-4</kbd> เพื่อเลือกคำตอบ และ <kbd>←</kbd>/<kbd>→</kbd> เพื่อเปลี่ยนข้อ</div>
+        </div>
+      </section>
+
+      <section id="step-result" class="hidden">
+        <div class="result-wrap">
+          <div class="victory-rays"></div>
+          <div class="mascot-result-wrap" id="mascotResultSlot"></div>
+          <div class="result-headline">ภารกิจสำเร็จ!</div>
+          <div class="result-medal" id="resultMedal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M9 14 7 22l5-3 5 3-2-8"/></svg>
+          </div>
+          <div class="result-rank" id="resultRank">-</div>
+          <div class="result-name">ผลการทดสอบของ <b id="resultName"></b></div>
+          <div class="result-score"><span id="resultScoreNum">0</span><span class="of"> / <span id="resultFull">0</span></span></div>
+          <div class="result-stars" id="resultStars"></div>
+          <div class="result-title" id="resultMessage"></div>
+          <div class="result-note">
+            ระบบได้บันทึกผลการทดสอบของท่านเรียบร้อยแล้ว<br>
+            หากมีข้อสงสัยเกี่ยวกับผลการทดสอบ กรุณาติดต่อผู้สอนโดยตรง
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="modal-overlay hidden" id="modalOverlay" aria-hidden="true">
+    <div class="modal-box" id="modalBox" role="alertdialog" aria-modal="true"></div>
+  </div>
+
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="loading-box"><span class="spinner"></span> <span id="loadingText">กำลังประมวลผล...</span></div>
+  </div>
+
+<script>
+/**
+ * ============================================================
+ * แก้ค่านี้เป็น URL ที่ได้จากการ Deploy Apps Script (Web app)
+ * ตัวอย่าง: https://script.google.com/macros/s/XXXXXXXX/exec
+ * ============================================================
+ */
+const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzwQffy_oHCb7QoP2ZIB8ZeKjM9m9AS1LTuI0OCN4nPCJoL7PrUf_CSWVp9M2ePgkPX2w/exec";
+const REQUEST_TIMEOUT_MS = 20000;
+
+let currentStudent = null;
+let currentQuestions = [];
+let currentAnswers = [];
+let currentQuestionIndex = 0;
+let streak = 0;
+let bestStreak = 0;
+let unlockedAchievements = new Set();
+let timerInterval = null;
+let timerSeconds = 0;
+let soundEnabled = true;
+let tabWarningCount = 0;
+const MAX_TAB_WARNINGS = 3;
+
+/* ============================================================
+ * เวลาสอบ: จำกัดเวลาทำข้อสอบ 30 นาที / ส่งคำตอบได้เมื่อทำอย่างน้อย 15 นาที
+ * ============================================================ */
+const EXAM_DURATION_SECONDS = 30 * 60;   // เวลาทำข้อสอบทั้งหมด 30 นาที
+const MIN_TIME_BEFORE_SUBMIT = 15 * 60;  // ต้องทำอย่างน้อย 15 นาทีจึงส่งคำตอบได้
+const WARNING_THRESHOLDS = [600, 300, 180]; // แจ้งเตือนเมื่อเหลือ 10 นาที / 5 นาที / 3 นาที
+let warnedThresholds = new Set();
+
+/* ============================================================
+ * SESSION RECOVERY (กันข้อมูลหายเมื่อรีเฟรช/เน็ตหลุด/ปิดเบราว์เซอร์)
+ * ============================================================ */
+const SESSION_KEY = 'examSession_v1';
+
+function saveSession(){
+  try{
+    const data = {
+      student: currentStudent,
+      questions: currentQuestions,
+      answers: currentAnswers,
+      currentQuestionIndex: currentQuestionIndex,
+      timerSeconds: timerSeconds,
+      streak: streak,
+      bestStreak: bestStreak,
+      unlocked: Array.from(unlockedAchievements),
+      tabWarningCount: tabWarningCount,
+      warned: Array.from(warnedThresholds),
+      savedAt: Date.now()
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(data));
+  }catch(e){ /* localStorage อาจเต็มหรือถูกปิด ไม่ต้องหยุดการทำงาน */ }
+}
+function loadSession(){
+  try{
+    const raw = localStorage.getItem(SESSION_KEY);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){ return null; }
+}
+function clearSession(){
+  try{ localStorage.removeItem(SESSION_KEY); }catch(e){ /* ignore */ }
+}
+
+/* ============================================================
+ * MASCOT: น้องเทคโน (วาดด้วย SVG ล้วน ไม่พึ่งไฟล์ภาพภายนอก)
+ * ============================================================ */
+function mascotSVG(uid){
+  return `
+  <svg class="mascot mascot-float" data-uid="${uid}" viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bodyGrad-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3B4DBD"/>
+        <stop offset="100%" stop-color="#0B1D51"/>
+      </linearGradient>
+      <radialGradient id="coreGrad-${uid}" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FFE9B8"/>
+        <stop offset="60%" stop-color="#F5A623"/>
+        <stop offset="100%" stop-color="#C97D0E"/>
+      </radialGradient>
+    </defs>
+    <ellipse class="m-flame" cx="50" cy="102" rx="10" ry="6" fill="#F5A623" opacity="0"/>
+    <rect class="m-arm-l" x="26" y="66" width="10" height="26" rx="5" fill="url(#bodyGrad-${uid})"/>
+    <rect class="m-arm-r" x="64" y="66" width="10" height="26" rx="5" fill="url(#bodyGrad-${uid})"/>
+    <rect x="34" y="60" width="32" height="34" rx="12" fill="url(#bodyGrad-${uid})"/>
+    <circle class="m-core" cx="50" cy="76" r="8" fill="url(#coreGrad-${uid})"/>
+    <rect x="24" y="94" width="12" height="12" rx="4" fill="#0B1D51"/>
+    <rect x="64" y="94" width="12" height="12" rx="4" fill="#0B1D51"/>
+    <line x1="50" y1="20" x2="50" y2="30" stroke="#7C3AED" stroke-width="3" stroke-linecap="round"/>
+    <circle class="m-antenna-dot" cx="50" cy="16" r="5" fill="#7C3AED"/>
+    <rect x="22" y="30" width="56" height="42" rx="18" fill="url(#bodyGrad-${uid})"/>
+    <rect x="30" y="40" width="40" height="24" rx="12" fill="#0A1330"/>
+    <circle class="m-eye" cx="42" cy="52" r="5" fill="#22D3EE"/>
+    <circle class="m-eye" cx="58" cy="52" r="5" fill="#22D3EE"/>
+    <path class="m-eye-star" d="M42 47l1.6 3.6 3.9.4-2.9 2.6.9 3.9-3.5-2-3.5 2 .9-3.9-2.9-2.6 3.9-.4Z" fill="#FFD166"/>
+    <path class="m-eye-star" d="M58 47l1.6 3.6 3.9.4-2.9 2.6.9 3.9-3.5-2-3.5 2 .9-3.9-2.9-2.6 3.9-.4Z" fill="#FFD166"/>
+  </svg>`;
+}
+let mascotUidCounter = 0;
+function mountMascot(containerId, poseClass){
+  const el = document.getElementById(containerId);
+  if(!el) return null;
+  mascotUidCounter++;
+  el.innerHTML = mascotSVG('m'+mascotUidCounter);
+  const svg = el.querySelector('.mascot');
+  if(poseClass) svg.classList.add(poseClass);
+  return svg;
+}
+function pulseMascot(svgEl, cls, duration){
+  if(!svgEl) return;
+  svgEl.classList.add(cls);
+  setTimeout(()=> svgEl.classList.remove(cls), duration || 900);
+}
+
+let mascotExamEl = null;
+
+/* ============================================================
+ * UTILITIES
+ * ============================================================ */
+function esc(str){
+  if(str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ============================================================
+ * MODAL (Popup แจ้งเตือน / ยืนยัน) — แทนที่ alert()/confirm() ของเบราว์เซอร์
+ * ============================================================ */
+function openModal(html){
+  const overlay = document.getElementById('modalOverlay');
+  document.getElementById('modalBox').innerHTML = html;
+  overlay.classList.remove('hidden');
+  overlay.setAttribute('aria-hidden', 'false');
+  requestAnimationFrame(()=> overlay.classList.add('show'));
+}
+function closeModal(){
+  const overlay = document.getElementById('modalOverlay');
+  overlay.classList.remove('show');
+  overlay.setAttribute('aria-hidden', 'true');
+  setTimeout(()=>{ overlay.classList.add('hidden'); }, 180);
+}
+
+function showAlertModal(opts){
+  const { title, message, icon, tone, okText } = opts || {};
+  return new Promise(resolve=>{
+    openModal(`
+      <div class="modal-icon modal-icon-${tone || 'info'}">${icon || 'ℹ️'}</div>
+      <h2 class="modal-title">${esc(title || 'แจ้งเตือน')}</h2>
+      <p class="modal-message">${esc(message || '')}</p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="modalOkBtn">${esc(okText || 'เข้าใจแล้ว')}</button>
+      </div>
+    `);
+    document.getElementById('modalOkBtn').onclick = ()=>{ closeModal(); resolve(true); };
+  });
+}
+
+function showSubmitConfirmModal(){
+  return new Promise(resolve=>{
+    const rows = currentQuestions.map((q, idx)=>{
+      const ans = currentAnswers[idx];
+      const list = q._choiceOrder || [];
+      const chosenPos = list.findIndex(it => it.val === ans);
+      const chosen = chosenPos >= 0 ? list[chosenPos] : null;
+      const letter = chosen ? (KEY_LABELS[chosenPos] || (chosenPos+1)) : '-';
+      return `
+        <div class="review-row">
+          <span class="review-no">ข้อ ${idx+1}</span>
+          <span class="review-badge ${ans !== null ? 'answered' : 'unanswered'}">${letter}</span>
+          <span class="review-text">${esc(chosen ? chosen.text : 'ยังไม่ได้ตอบ')}</span>
+        </div>`;
+    }).join('');
+    openModal(`
+      <div class="modal-icon modal-icon-info">📝</div>
+      <h2 class="modal-title">ยืนยันการส่งคำตอบ</h2>
+      <p class="modal-message">โปรดตรวจสอบคำตอบของคุณอีกครั้ง เมื่อยืนยันแล้วจะไม่สามารถแก้ไขหรือทำแบบทดสอบซ้ำได้</p>
+      <div class="review-list">${rows}</div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modalCancelBtn">ตรวจสอบอีกครั้ง</button>
+        <button class="btn btn-submit" id="modalConfirmBtn">ยืนยันส่งคำตอบ</button>
+      </div>
+    `);
+    document.getElementById('modalCancelBtn').onclick = ()=>{ closeModal(); resolve(false); };
+    document.getElementById('modalConfirmBtn').onclick = ()=>{ closeModal(); resolve(true); };
+  });
+}
+
+function setStep(n){
+  document.querySelectorAll('.wnode').forEach(el=>{
+    const s = Number(el.dataset.step);
+    el.classList.remove('active','done');
+    if(s < n) el.classList.add('done');
+    if(s === n) el.classList.add('active');
+  });
+}
+
+function showLoading(v, text){
+  document.getElementById('loadingText').textContent = text || 'กำลังประมวลผล...';
+  document.getElementById('loadingOverlay').classList.toggle('hidden', !v);
+}
+
+/* ============================================================
+ * นาฬิกาปัจจุบัน: แสดงวันที่/เวลาปัจจุบันในหัวข้อที่ปักหมุดตลอด
+ * ============================================================ */
+function updateLiveClock(){
+  const now = new Date();
+  const dateEl = document.getElementById('clockDate');
+  const timeEl = document.getElementById('clockTime');
+  if(dateEl){
+    try{
+      dateEl.textContent = now.toLocaleDateString('th-TH-u-ca-buddhist', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    }catch(e){
+      dateEl.textContent = now.toLocaleDateString('th-TH');
+    }
+  }
+  if(timeEl){
+    timeEl.textContent = now.toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false }) + ' น.';
+  }
+}
+updateLiveClock();
+setInterval(updateLiveClock, 1000);
+
+/* ปรับความสูงของหัวเรื่อง (letterhead) ที่ปักหมุดตลอด ให้แถบ HUD ระหว่างสอบไม่ซ้อนทับกัน */
+function updateLetterheadHeightVar(){
+  const lh = document.querySelector('.letterhead');
+  if(!lh) return;
+  const h = Math.ceil(lh.getBoundingClientRect().height);
+  document.documentElement.style.setProperty('--letterhead-h', h + 'px');
+}
+window.addEventListener('load', updateLetterheadHeightVar);
+window.addEventListener('resize', updateLetterheadHeightVar);
+updateLetterheadHeightVar();
+setTimeout(updateLetterheadHeightVar, 300);
+setTimeout(updateLetterheadHeightVar, 1000);
+
+/* ============================================================
+ * POPUP คำอธิบายการสอบ (แสดงก่อนเริ่มทำข้อสอบ)
+ * ============================================================ */
+function showExamInstructionsModal(){
+  return new Promise(resolve=>{
+    openModal(`
+      <div class="modal-icon modal-icon-info">📋</div>
+      <h2 class="modal-title">คำอธิบายการสอบ</h2>
+      <p class="modal-message">โปรดอ่านรายละเอียดก่อนเริ่มทำแบบทดสอบ</p>
+      <ol class="instruction-list">
+        <li>ให้ผู้เข้าสอบระบุรหัสประจำตัวนักเรียนของตนเอง</li>
+        <li>ตรวจสอบข้อมูลผู้เข้าสอบให้ถูกต้องก่อนเริ่มทำแบบทดสอบ</li>
+        <li class="warn-item">ห้ามผู้เข้าสอบออกจากหน้าระบบหรือเปลี่ยนแท็บการใช้งานระหว่างสอบ หากฝ่าฝืน ระบบจะปิดการสอบและส่งคำตอบให้โดยอัตโนมัติ</li>
+        <li>ผู้เข้าสอบมีเวลาในการทำแบบทดสอบทั้งหมด 30 นาที (ต้องทำอย่างน้อย 15 นาทีจึงจะสามารถส่งคำตอบได้)</li>
+      </ol>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="modalInstructionOk">เข้าใจแล้ว เริ่มทำข้อสอบ</button>
+      </div>
+    `);
+    document.getElementById('modalInstructionOk').onclick = ()=>{ closeModal(); resolve(true); };
+  });
+}
+
+/* ============================================================
+ * SOUND (Web Audio, สร้างเสียงเองไม่ต้องใช้ไฟล์ภายนอก)
+ * ============================================================ */
+let audioCtx = null;
+function ensureAudio(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e){ audioCtx = null; }
+  }
+  if(audioCtx && audioCtx.state === 'suspended'){ audioCtx.resume(); }
+}
+function tone(freq, start, dur, type, gain){
+  if(!soundEnabled || !audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.value = freq;
+  g.gain.value = 0;
+  osc.connect(g); g.connect(audioCtx.destination);
+  const t0 = audioCtx.currentTime + start;
+  g.gain.linearRampToValueAtTime(gain || 0.08, t0 + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.02);
+}
+function playSelect(){ tone(660, 0, 0.09, 'triangle', 0.06); }
+function playSuccess(){ tone(523,0,0.1,'sine',0.07); tone(784,0.08,0.15,'sine',0.07); }
+function playFanfare(){
+  [523,659,784,1046,1318].forEach((f,i)=> tone(f, i*0.11, 0.28, 'triangle', 0.09));
+}
+function toggleSound(){
+  soundEnabled = !soundEnabled;
+  localStorage.setItem('examSoundEnabled', soundEnabled ? '1' : '0');
+  document.getElementById('soundIconOn').classList.toggle('hidden', !soundEnabled);
+  document.getElementById('soundIconOff').classList.toggle('hidden', soundEnabled);
+  document.getElementById('btnMute').classList.toggle('muted', !soundEnabled);
+}
+(function initSoundPref(){
+  const saved = localStorage.getItem('examSoundEnabled');
+  soundEnabled = saved !== '0';
+})();
+
+/* ============================================================
+ * ACHIEVEMENT TOASTS (แบนเนอร์เลเวลอัพ)
+ * ============================================================ */
+function showToast(title, iconSvg){
+  const stack = document.getElementById('toastStack');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<span class="toast-icon">${iconSvg || '★'}</span><span><span class="toast-label">Level Up</span>${esc(title)}</span>`;
+  stack.appendChild(el);
+  setTimeout(()=> el.remove(), 3050);
+  playSuccess();
+  pulseMascot(mascotExamEl, 'cheer', 900);
+}
+const TROPHY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0Z"/><path d="M7 5H4a1 1 0 0 0-1 1c0 2.5 1.5 4 4 4M17 5h3a1 1 0 0 1 1 1c0 2.5-1.5 4-4 4"/></svg>';
+const FLAME_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2c1 3-3 4-3 8a3 3 0 0 0 6 0c1.5 1 2 3 2 4.5A5.5 5.5 0 0 1 6 15c0-5 4-6 6-13Z"/></svg>';
+const FLAG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 22V4M4 4h14l-2.5 4L18 12H4"/></svg>';
+
+function checkAchievements(){
+  const total = currentQuestions.length;
+  const answered = currentAnswers.filter(a=>a!==null).length;
+  if(answered === 1 && !unlockedAchievements.has('first')){
+    unlockedAchievements.add('first');
+    showToast('ก้าวแรกของภารกิจ! ตอบข้อแรกสำเร็จ', FLAG_ICON);
+  }
+  if(total > 0 && answered === Math.ceil(total/2) && !unlockedAchievements.has('half')){
+    unlockedAchievements.add('half');
+    showToast('มาถึงครึ่งทางแล้ว! ลุยต่อ', FLAG_ICON);
+  }
+  if(streak === 5 && !unlockedAchievements.has('combo5')){
+    unlockedAchievements.add('combo5');
+    showToast('คอมโบ 5 ข้อติด! กำลังมาแรง', FLAME_ICON);
+  }
+  if(streak === 10 && !unlockedAchievements.has('combo10')){
+    unlockedAchievements.add('combo10');
+    showToast('คอมโบ 10 ข้อติด! สุดยอดไปเลย', FLAME_ICON);
+  }
+  if(total > 0 && answered === total && !unlockedAchievements.has('complete')){
+    unlockedAchievements.add('complete');
+    showToast('ตอบครบทุกข้อแล้ว! พร้อมส่งคำตอบ', TROPHY_ICON);
+  }
+}
+
+/* ============================================================
+ * API CALL (มี timeout + รองรับปุ่มลองใหม่)
+ * ============================================================ */
+async function callAPI(action, payload){
+  const controller = new AbortController();
+  const timeoutId = setTimeout(()=> controller.abort(), REQUEST_TIMEOUT_MS);
+  try{
+    const response = await fetch(GAS_WEB_APP_URL, {
+      method: 'POST',
+      body: JSON.stringify(Object.assign({ action: action }, payload || {})),
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+    if(!response.ok){
+      throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ (HTTP ' + response.status + ')');
+    }
+    return await response.json();
+  }catch(err){
+    clearTimeout(timeoutId);
+    if(err && err.name === 'AbortError'){
+      throw new Error('การเชื่อมต่อใช้เวลานานเกินไป กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง');
+    }
+    throw err;
+  }
+}
+
+function renderRetryError(containerId, message, retryFn){
+  const box = document.getElementById(containerId);
+  box.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'msg-error';
+  const span = document.createElement('span');
+  span.textContent = message;
+  div.appendChild(span);
+  if(retryFn){
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'ลองอีกครั้ง';
+    btn.onclick = retryFn;
+    div.appendChild(btn);
+  }
+  box.appendChild(div);
+}
+function clearError(containerId){ document.getElementById(containerId).innerHTML = ''; }
+
+/* ============================================================
+ * STEP 1: ตรวจสอบตัวตน (OTP 5 หลัก ตัวเลขล้วน)
+ * ============================================================ */
+function getOtpBoxes(){
+  return Array.from(document.querySelectorAll('#otpGroup .otp-box'));
+}
+function getOtpValue(){
+  return getOtpBoxes().map(b => b.value).join('');
+}
+function shakeOtp(){
+  const boxes = getOtpBoxes();
+  boxes.forEach(b=>{
+    b.classList.remove('otp-shake');
+    void b.offsetWidth;
+    b.classList.add('otp-shake');
+  });
+}
+function focusOtpBox(i){
+  const boxes = getOtpBoxes();
+  if(boxes[i]) boxes[i].focus();
+}
+(function setupOtpInputs(){
+  const boxes = getOtpBoxes();
+  boxes.forEach((box, i)=>{
+    box.addEventListener('input', ()=>{
+      box.value = box.value.replace(/[^0-9]/g, '').slice(0,1);
+      box.classList.toggle('filled', box.value !== '');
+      if(box.value && i < boxes.length - 1){
+        focusOtpBox(i+1);
+      }
+      if(box.value && i === boxes.length - 1 && getOtpValue().length === boxes.length){
+        checkId();
+      }
+    });
+    box.addEventListener('keydown', (e)=>{
+      if(e.key === 'Backspace' && !box.value && i > 0){
+        focusOtpBox(i-1);
+      } else if(e.key === 'ArrowLeft' && i > 0){
+        focusOtpBox(i-1);
+      } else if(e.key === 'ArrowRight' && i < boxes.length - 1){
+        focusOtpBox(i+1);
+      } else if(e.key === 'Enter'){
+        checkId();
+      }
+    });
+    box.addEventListener('paste', (e)=>{
+      e.preventDefault();
+      const digits = (e.clipboardData.getData('text') || '').replace(/[^0-9]/g, '').split('');
+      boxes.forEach((b, bi)=>{
+        b.value = digits[bi] || '';
+        b.classList.toggle('filled', b.value !== '');
+      });
+      const nextEmpty = boxes.findIndex(b => !b.value);
+      focusOtpBox(nextEmpty === -1 ? boxes.length - 1 : nextEmpty);
+      if(digits.length >= boxes.length) checkId();
+    });
+  });
+})();
+
+async function checkId(){
+  ensureAudio();
+  const id = getOtpValue();
+  clearError('login-error');
+  if(id.length !== 5 || !/^[0-9]{5}$/.test(id)){
+    shakeOtp();
+    await showAlertModal({
+      title: 'รหัสไม่ถูกต้อง',
+      message: 'กรุณากรอกรหัสประจำตัวนักเรียนให้ครบ 5 หลัก (ตัวเลขเท่านั้น)',
+      icon: '⚠️', tone: 'warn'
+    });
+    focusOtpBox(getOtpValue().length);
+    return;
+  }
+  const btn = document.getElementById('btnCheck');
+  btn.disabled = true;
+  showLoading(true, 'กำลังตรวจสอบข้อมูล...');
+
+  try{
+    const res = await callAPI('checkStudent', { studentId: id });
+    showLoading(false);
+    btn.disabled = false;
+
+    if(!res.ok){
+      shakeOtp();
+      await showAlertModal({
+        title: 'ไม่พบข้อมูลนักเรียน',
+        message: res.message || 'ไม่พบรหัสประจำตัวนักเรียนนี้ในระบบ กรุณาตรวจสอบและลองใหม่อีกครั้ง',
+        icon: '❌', tone: 'danger'
+      });
+      return;
+    }
+    currentStudent = res.student;
+    document.getElementById('playerName').textContent = currentStudent.name;
+    document.getElementById('playerId').textContent = currentStudent.id;
+    document.getElementById('playerClass').textContent = currentStudent.classroom;
+    mountMascot('playerAvatarSlot', 'idle');
+    document.getElementById('step-login').classList.add('hidden');
+    document.getElementById('step-confirm').classList.remove('hidden');
+    document.getElementById('mascotIntroLogin').classList.add('hidden');
+    setStep(2);
+    playSuccess();
+  } catch(err){
+    showLoading(false);
+    btn.disabled = false;
+    await showAlertModal({
+      title: 'เกิดข้อผิดพลาด',
+      message: err.message || 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง',
+      icon: '⚠️', tone: 'danger'
+    });
+  }
+}
+
+/* ============================================================
+ * STEP 2 -> 3: เริ่มภารกิจ
+ * ============================================================ */
+function shuffleArray(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+/* สลับลำดับตัวเลือกของแต่ละข้อ แต่ยังคง data-val เป็นตำแหน่งเดิม
+   เพื่อให้การตรวจคะแนนฝั่งเซิร์ฟเวอร์ยังอ้างอิงคำตอบถูกต้อง */
+function attachShuffledChoices(questions){
+  return questions.map(q=>{
+    const items = (q.choices || [])
+      .map((c, i)=> ({ text: c, val: i + 1 }))
+      .filter(it => it.text !== '' && it.text !== null && it.text !== undefined);
+    return Object.assign({}, q, { _choiceOrder: shuffleArray(items) });
+  });
+}
+
+async function startExam(){
+  clearError('confirm-error');
+  const btn = document.getElementById('btnStart');
+  btn.disabled = true;
+  showLoading(true, 'กำลังเตรียมแบบทดสอบ...');
+
+  try{
+    const res = await callAPI('getExam', {});
+    showLoading(false);
+    if(!res.ok){
+      renderRetryError('confirm-error', res.message || 'ไม่สามารถโหลดแบบทดสอบได้');
+      btn.disabled = false;
+      return;
+    }
+    currentQuestions = shuffleArray(attachShuffledChoices(Array.isArray(res.questions) ? res.questions : []));
+    currentAnswers = new Array(currentQuestions.length).fill(null);
+    currentQuestionIndex = 0;
+    streak = 0; bestStreak = 0; unlockedAchievements.clear();
+    tabWarningCount = 0;
+    warnedThresholds = new Set();
+    timerSeconds = 0;
+    renderQnav();
+    renderCurrentCard();
+    updateProgress();
+    startTimer(0);
+    saveSession();
+    mascotExamEl = mountMascot('hudMascotSlot', 'idle');
+    document.getElementById('step-confirm').classList.add('hidden');
+    document.getElementById('step-exam').classList.remove('hidden');
+    setStep(3);
+    document.addEventListener('keydown', handleKeyNav);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+  } catch(err){
+    showLoading(false);
+    btn.disabled = false;
+    renderRetryError('confirm-error', 'เกิดข้อผิดพลาด: ' + err.message, startExam);
+  }
+}
+
+function startTimer(fromSeconds){
+  timerSeconds = fromSeconds || 0;
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  updateProgress();
+  timerInterval = setInterval(()=>{
+    timerSeconds++;
+    updateTimerDisplay();
+    updateProgress();
+    checkTimeWarnings();
+    if(timerSeconds % 5 === 0) saveSession();
+    if(EXAM_DURATION_SECONDS - timerSeconds <= 0){
+      stopTimer();
+      forceTimeUpSubmit();
+    }
+  }, 1000);
+}
+function updateTimerDisplay(){
+  const remaining = Math.max(0, EXAM_DURATION_SECONDS - timerSeconds);
+  const m = String(Math.floor(remaining/60)).padStart(2,'0');
+  const s = String(remaining%60).padStart(2,'0');
+  const el = document.getElementById('timerDisplay');
+  if(!el) return;
+  el.textContent = m + ':' + s;
+  el.classList.toggle('timer-warn', remaining <= 300 && remaining > 180);
+  el.classList.toggle('timer-danger', remaining <= 180);
+}
+function stopTimer(){ clearInterval(timerInterval); }
+
+/* แจ้งเตือนป็อบอัพเมื่อเหลือเวลา 10 นาที / 5 นาที / 3 นาที */
+function checkTimeWarnings(){
+  const remaining = EXAM_DURATION_SECONDS - timerSeconds;
+  WARNING_THRESHOLDS.forEach(t=>{
+    if(remaining === t && !warnedThresholds.has(t)){
+      warnedThresholds.add(t);
+      const mins = Math.round(t/60);
+      showAlertModal({
+        title: 'เหลือเวลาอีก ' + mins + ' นาที',
+        message: 'กรุณาตรวจสอบคำตอบของท่านและเตรียมส่งคำตอบให้ทันเวลาที่กำหนด',
+        icon: '⏰', tone: 'warn'
+      });
+      playSuccess();
+      saveSession();
+    }
+  });
+}
+
+/* หมดเวลา 30 นาที: ส่งคำตอบให้อัตโนมัติ */
+async function forceTimeUpSubmit(){
+  await showAlertModal({
+    title: 'หมดเวลาทำแบบทดสอบ',
+    message: 'ครบกำหนดเวลา 30 นาทีแล้ว ระบบจะทำการส่งคำตอบปัจจุบันของท่านให้โดยอัตโนมัติ',
+    icon: '⏰', tone: 'danger'
+  });
+  submitAnswers(true);
+}
+
+/* ============================================================
+ * ANTI-CHEAT: ตรวจจับการสลับแท็บ/ย่อหน้าต่าง + ปิดเครื่องมือพื้นฐาน
+ * ============================================================ */
+function handleVisibilityChange(){
+  if(!document.hidden) return;
+  if(!isExamActive()) return;
+  tabWarningCount++;
+  saveSession();
+  if(tabWarningCount >= MAX_TAB_WARNINGS){
+    showAlertModal({
+      title: 'ตรวจพบการสลับหน้าจอเกินกำหนด',
+      message: 'คุณสลับแท็บ/หน้าต่างเกินจำนวนที่กำหนด ('+MAX_TAB_WARNINGS+' ครั้ง) ระบบจะทำการส่งคำตอบปัจจุบันโดยอัตโนมัติ',
+      icon: '🚫', tone: 'danger'
+    });
+    submitAnswers(true);
+  } else {
+    showAlertModal({
+      title: 'ตรวจพบการสลับหน้าจอ',
+      message: 'คุณสลับไปยังแท็บ/หน้าต่างอื่นระหว่างทำข้อสอบ ('+tabWarningCount+'/'+MAX_TAB_WARNINGS+' ครั้ง) หากเกินกำหนด ระบบจะส่งคำตอบอัตโนมัติทันที',
+      icon: '⚠️', tone: 'warn'
+    });
+  }
+}
+/* ปิดคลิกขวา / คัดลอก / เลือกข้อความ / คีย์ลัดคัดลอก-เปิดเครื่องมือนักพัฒนา ระหว่างทำข้อสอบ
+   หมายเหตุ: เป็นการป้องกันเบื้องต้นฝั่ง client เท่านั้น ไม่สามารถปิดกั้นได้ทั้งหมด 100% */
+function isExamActive(){
+  return !document.getElementById('step-exam').classList.contains('hidden');
+}
+document.addEventListener('contextmenu', function(e){
+  if(isExamActive()) e.preventDefault();
+});
+document.addEventListener('copy', function(e){
+  if(isExamActive()) e.preventDefault();
+});
+document.addEventListener('cut', function(e){
+  if(isExamActive()) e.preventDefault();
+});
+document.addEventListener('keydown', function(e){
+  if(!isExamActive()) return;
+  const k = (e.key || '').toLowerCase();
+  if(e.key === 'F12'){ e.preventDefault(); return; }
+  if((e.ctrlKey || e.metaKey) && ['c','x','u','s','p'].includes(k)){ e.preventDefault(); return; }
+  if((e.ctrlKey || e.metaKey) && e.shiftKey && ['i','j','c'].includes(k)){ e.preventDefault(); }
+});
+
+/* ============================================================
+ * RENDER คำถาม: การ์ดทีละข้อ + สลับข้อได้อิสระ
+ * ============================================================ */
+const KEY_LABELS = ['A','B','C','D','E','F'];
+
+function getDisplayChoices(q){
+  return q._choiceOrder || (q.choices || [])
+    .map((c, i)=> ({ text: c, val: i + 1 }))
+    .filter(it => it.text !== '' && it.text !== null && it.text !== undefined);
+}
+
+function renderCurrentCard(){
+  const container = document.getElementById('questions');
+  container.innerHTML = '';
+  const idx = currentQuestionIndex;
+  const q = currentQuestions[idx];
+  if(!q) return;
+
+  const div = document.createElement('div');
+  div.className = 'question question-card';
+  div.id = 'q-'+idx;
+  if(currentAnswers[idx] !== null) div.classList.add('is-answered');
+
+  let choicesHtml = '<div class="choices">';
+  getDisplayChoices(q).forEach((item, ci)=>{
+    const selected = currentAnswers[idx] === item.val;
+    choicesHtml += `
+      <label class="choice${selected ? ' selected' : ''}" data-idx="${idx}" data-val="${item.val}">
+        <input type="radio" name="q${idx}" value="${item.val}" ${selected ? 'checked' : ''}>
+        <span class="choice-key">${KEY_LABELS[ci] || (ci+1)}</span>
+        <span>${esc(item.text)}</span>
+        <svg class="choice-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
+      </label>`;
+  });
+  choicesHtml += '</div>';
+
+  div.innerHTML = `
+    <div class="q-head">
+      <div class="q-badge">ข้อ ${idx+1} / ${currentQuestions.length}</div>
+      <div class="q-text">${esc(q.question)}</div>
+    </div>
+    ${choicesHtml}`;
+  container.appendChild(div);
+
+  container.querySelectorAll('.choice').forEach(label=>{
+    label.addEventListener('click', ()=>{
+      const i = Number(label.dataset.idx);
+      const val = Number(label.dataset.val);
+      selectAnswer(i, val);
+    });
+  });
+
+  updateCardNav();
+  updateQnavActive();
+}
+
+function updateCardNav(){
+  const total = currentQuestions.length;
+  document.getElementById('cardNavInfo').textContent = 'ข้อ ' + (currentQuestionIndex+1) + ' / ' + total;
+  document.getElementById('btnPrev').disabled = currentQuestionIndex === 0;
+  document.getElementById('btnNext').disabled = currentQuestionIndex === total - 1;
+}
+
+function goToQuestion(idx){
+  const total = currentQuestions.length;
+  currentQuestionIndex = Math.max(0, Math.min(total - 1, idx));
+  renderCurrentCard();
+  saveSession();
+}
+
+function updateQnavActive(){
+  document.querySelectorAll('.qnav-dot').forEach(dot=>{
+    dot.classList.toggle('current', Number(dot.dataset.idx) === currentQuestionIndex);
+  });
+}
+
+function renderQnav(){
+  const nav = document.getElementById('qnav');
+  nav.innerHTML = '';
+  currentQuestions.forEach((q, idx)=>{
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'qnav-dot';
+    btn.id = 'nav-'+idx;
+    btn.dataset.idx = idx;
+    btn.textContent = idx+1;
+    btn.title = 'ไปยังข้อ ' + (idx+1);
+    if(currentAnswers[idx] !== null) btn.classList.add('answered');
+    btn.onclick = ()=> goToQuestion(idx);
+    nav.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx, val){
+  ensureAudio();
+  const wasUnanswered = currentAnswers[idx] === null;
+  currentAnswers[idx] = val;
+  document.querySelectorAll('.choice[data-idx="'+idx+'"]').forEach(el=>{
+    el.classList.toggle('selected', Number(el.dataset.val) === val);
+  });
+  const navEl = document.getElementById('nav-'+idx);
+  const qEl = document.getElementById('q-'+idx);
+  if(navEl) navEl.classList.add('answered');
+  if(qEl) qEl.classList.add('is-answered');
+  if(wasUnanswered){
+    streak++;
+    bestStreak = Math.max(bestStreak, streak);
+    document.getElementById('streakCount').textContent = streak;
+    const comboPct = Math.min(100, (streak % 5 === 0 && streak > 0) ? 100 : (streak % 5) * 20);
+    document.getElementById('comboFill').style.width = comboPct + '%';
+  }
+  playSelect();
+  updateProgress();
+  checkAchievements();
+  saveSession();
+}
+
+function updateProgress(){
+  const total = currentQuestions.length;
+  const answered = currentAnswers.filter(a=>a !== null).length;
+  document.getElementById('answeredCount').textContent = answered;
+  document.getElementById('totalCount').textContent = total;
+  const pct = total ? Math.round(answered/total*100) : 0;
+  const circumference = 138.2;
+  const offset = circumference - (circumference * pct / 100);
+  document.getElementById('hudRing').style.strokeDashoffset = offset;
+  document.getElementById('hudRingPct').textContent = pct + '%';
+  if(mascotExamEl){
+    const core = mascotExamEl.querySelector('.m-core');
+    if(core){
+      const glow = 4 + (pct/100)*10;
+      core.style.filter = 'drop-shadow(0 0 ' + glow + 'px rgba(245,166,35,0.9))';
+    }
+  }
+  const btnSubmit = document.getElementById('btnSubmit');
+  const submitHint = document.getElementById('submitHint');
+  if(btnSubmit){
+    const complete = total > 0 && answered === total;
+    const timeLocked = timerSeconds < MIN_TIME_BEFORE_SUBMIT;
+    btnSubmit.disabled = !complete || timeLocked;
+    if(submitHint){
+      if(timeLocked){
+        const remainLock = MIN_TIME_BEFORE_SUBMIT - timerSeconds;
+        const mm = String(Math.floor(remainLock/60)).padStart(2,'0');
+        const ss = String(remainLock%60).padStart(2,'0');
+        submitHint.textContent = 'ยังไม่สามารถส่งคำตอบได้ ต้องทำแบบทดสอบอย่างน้อย 15 นาที (เหลืออีก ' + mm + ':' + ss + ' นาที)';
+      } else if(complete){
+        submitHint.textContent = 'ตอบครบทุกข้อแล้ว พร้อมส่งคำตอบ! เมื่อส่งแล้วจะไม่สามารถแก้ไขได้';
+      } else {
+        submitHint.textContent = 'ตอบให้ครบทุกข้อ (เหลืออีก ' + (total-answered) + ' ข้อ) จึงจะสามารถส่งคำตอบได้';
+      }
+    }
+  }
+}
+
+/* คีย์ลัด: 1-6 เลือกคำตอบตามตำแหน่งที่แสดงในการ์ด, ลูกศรซ้าย/ขวาเปลี่ยนข้อ */
+function handleKeyNav(e){
+  if(!isExamActive()) return;
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if(tag === 'INPUT' || tag === 'TEXTAREA') return;
+  const idx = currentQuestionIndex;
+  if(['1','2','3','4','5','6'].includes(e.key)){
+    const pos = Number(e.key) - 1;
+    const choiceEls = document.querySelectorAll('.choice[data-idx="'+idx+'"]');
+    const el = choiceEls[pos];
+    if(el){ selectAnswer(idx, Number(el.dataset.val)); }
+  } else if(e.key === 'ArrowRight' || e.key === 'PageDown'){
+    e.preventDefault();
+    goToQuestion(idx + 1);
+  } else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){
+    e.preventDefault();
+    goToQuestion(idx - 1);
+  }
+}
+document.getElementById('btnPrev').addEventListener('click', ()=> goToQuestion(currentQuestionIndex - 1));
+document.getElementById('btnNext').addEventListener('click', ()=> goToQuestion(currentQuestionIndex + 1));
+
+/* ============================================================
+ * STEP 3 -> 4: ส่งคำตอบ
+ * ============================================================ */
+async function submitAnswers(force){
+  clearError('submit-error');
+  const unanswered = currentAnswers.filter(a=>a===null).length;
+
+  if(!force){
+    if(timerSeconds < MIN_TIME_BEFORE_SUBMIT){
+      const remainLock = MIN_TIME_BEFORE_SUBMIT - timerSeconds;
+      const mm = Math.ceil(remainLock/60);
+      await showAlertModal({
+        title: 'ยังไม่ครบเวลาขั้นต่ำ',
+        message: 'ผู้เข้าสอบต้องทำแบบทดสอบอย่างน้อย 15 นาทีจึงจะสามารถส่งคำตอบได้ (เหลืออีกประมาณ '+mm+' นาที)',
+        icon: '⏳', tone: 'warn'
+      });
+      return;
+    }
+    if(unanswered > 0){
+      await showAlertModal({
+        title: 'ตอบยังไม่ครบ',
+        message: 'กรุณาตอบให้ครบทุกข้อ (เหลืออีก '+unanswered+' ข้อ) จึงจะสามารถส่งคำตอบได้',
+        icon: '⚠️', tone: 'warn'
+      });
+      return;
+    }
+    const confirmed = await showSubmitConfirmModal();
+    if(!confirmed) return;
+  }
+
+  const btn = document.getElementById('btnSubmit');
+  btn.disabled = true;
+  showLoading(true, 'กำลังส่งคำตอบ...');
+
+  try{
+    const res = await callAPI('submitExam', { studentId: currentStudent.id, answers: currentAnswers });
+    showLoading(false);
+    if(!res.ok){
+      renderRetryError('submit-error', res.message || 'ไม่สามารถส่งคำตอบได้');
+      btn.disabled = !(currentAnswers.filter(a=>a===null).length === 0);
+      return;
+    }
+    stopTimer();
+    document.removeEventListener('keydown', handleKeyNav);
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
+    clearSession();
+    showResult(res);
+    document.getElementById('step-exam').classList.add('hidden');
+    document.getElementById('step-result').classList.remove('hidden');
+    setStep(4);
+  } catch(err){
+    showLoading(false);
+    btn.disabled = false;
+    renderRetryError('submit-error', 'เกิดข้อผิดพลาด: ' + err.message, ()=> submitAnswers(true));
+  }
+}
+
+/* ============================================================
+ * RESULT: เกรด / ดาว / นับคะแนนแบบไล่เลข / คอนเฟตติ
+ * ============================================================ */
+function gradeInfo(pct){
+  if(pct >= 90) return { rank:'S', stars:3, msg:'ยอดเยี่ยมมาก! เข้าใจเนื้อหาได้อย่างแม่นยำ' };
+  if(pct >= 80) return { rank:'A', stars:3, msg:'ดีเยี่ยม! ใกล้เต็มคะแนนแล้ว' };
+  if(pct >= 70) return { rank:'B', stars:2, msg:'ดีมาก ทำได้อย่างน่าประทับใจ' };
+  if(pct >= 60) return { rank:'C', stars:2, msg:'ผ่านเกณฑ์ ทำได้ดี' };
+  if(pct >= 50) return { rank:'D', stars:1, msg:'พอใช้ได้ ลองทบทวนเนื้อหาเพิ่มอีกนิด' };
+  return { rank:'E', stars:0, msg:'ควรทบทวนเนื้อหาอีกครั้ง สู้ๆ นะ' };
+}
+
+function animateCount(el, to, duration){
+  const start = 0;
+  const t0 = performance.now();
+  function step(now){
+    const p = Math.min(1, (now - t0) / duration);
+    const eased = 1 - Math.pow(1-p, 3);
+    el.textContent = Math.round(start + (to-start)*eased);
+    if(p < 1) requestAnimationFrame(step);
+    else el.textContent = to;
+  }
+  requestAnimationFrame(step);
+}
+
+function showResult(res){
+  const score = Number(res.score) || 0;
+  const full = Number(res.fullScore) || 0;
+  const pct = full > 0 ? (score/full*100) : 0;
+  const grade = gradeInfo(pct);
+
+  mountMascot('mascotResultSlot', 'victory');
+
+  document.getElementById('resultName').textContent = res.studentName;
+  document.getElementById('resultFull').textContent = full;
+  document.getElementById('resultRank').textContent = 'อันดับ ' + grade.rank;
+  document.getElementById('resultMessage').textContent = grade.msg;
+
+  const starsBox = document.getElementById('resultStars');
+  starsBox.innerHTML = '';
+  for(let i=0;i<3;i++){
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('fill','currentColor');
+    svg.innerHTML = '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01Z"/>';
+    starsBox.appendChild(svg);
+  }
+  const starEls = starsBox.querySelectorAll('svg');
+  starEls.forEach((s, i)=>{
+    setTimeout(()=>{ if(i < grade.stars) s.classList.add('lit'); }, 1000 + i*180);
+  });
+
+  const scoreEl = document.getElementById('resultScoreNum');
+  scoreEl.textContent = '0';
+  setTimeout(()=> animateCount(scoreEl, score, 900), 700);
+
+  setTimeout(()=>{ playFanfare(); fireConfetti(); }, 150);
+  setTimeout(()=> fireConfetti(), 900);
+}
+
+/* ============================================================
+ * CONFETTI (canvas เบา ๆ ไม่พึ่งไลบรารีภายนอก)
+ * ============================================================ */
+function fireConfetti(){
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduced) return;
+  const canvas = document.getElementById('confettiCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ['#F5A623','#FFD166','#7C3AED','#22D3EE','#0F9D58'];
+  const particles = [];
+  const count = 100;
+  for(let i=0;i<count;i++){
+    particles.push({
+      x: Math.random()*canvas.width,
+      y: -20 - Math.random()*canvas.height*0.3,
+      w: 6 + Math.random()*5,
+      h: 8 + Math.random()*6,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      speedY: 2 + Math.random()*3,
+      speedX: -1.5 + Math.random()*3,
+      rotation: Math.random()*360,
+      rotSpeed: -8 + Math.random()*16
+    });
+  }
+  const duration = 2600;
+  const start = performance.now();
+  function frame(now){
+    const elapsed = now - start;
+    ctx.clearRect(0,0,canvas.width, canvas.height);
+    particles.forEach(p=>{
+      p.x += p.speedX;
+      p.y += p.speedY;
+      p.rotation += p.rotSpeed;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation * Math.PI/180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    });
+    if(elapsed < duration){
+      requestAnimationFrame(frame);
+    } else {
+      ctx.clearRect(0,0,canvas.width, canvas.height);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+window.addEventListener('resize', ()=>{
+  const canvas = document.getElementById('confettiCanvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+/* ============================================================
+ * INIT
+ * ============================================================ */
+function restoreSessionIfAny(){
+  const s = loadSession();
+  if(!s || !s.student || !Array.isArray(s.questions) || !s.questions.length) return false;
+  currentStudent = s.student;
+  currentQuestions = s.questions;
+  currentAnswers = Array.isArray(s.answers) ? s.answers : new Array(currentQuestions.length).fill(null);
+  currentQuestionIndex = Math.max(0, Math.min(currentQuestions.length - 1, s.currentQuestionIndex || 0));
+  streak = s.streak || 0;
+  bestStreak = s.bestStreak || 0;
+  unlockedAchievements = new Set(s.unlocked || []);
+  tabWarningCount = s.tabWarningCount || 0;
+  warnedThresholds = new Set(s.warned || []);
+
+  renderQnav();
+  renderCurrentCard();
+  updateProgress();
+  if(streak > 0) document.getElementById('streakCount').textContent = streak;
+
+  document.getElementById('step-login').classList.add('hidden');
+  document.getElementById('step-confirm').classList.add('hidden');
+  document.getElementById('mascotIntroLogin').classList.add('hidden');
+  document.getElementById('step-exam').classList.remove('hidden');
+  setStep(3);
+
+  mascotExamEl = mountMascot('hudMascotSlot', 'idle');
+  startTimer(s.timerSeconds || 0);
+  document.addEventListener('keydown', handleKeyNav);
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+  showAlertModal({
+    title: 'กู้คืนความคืบหน้าสำเร็จ',
+    message: 'ระบบดึงคำตอบและเวลาที่ทำไว้ก่อนหน้ากลับมาให้แล้ว ทำแบบทดสอบต่อได้เลย',
+    icon: '✅', tone: 'success'
+  });
+  return true;
+}
+
+if(!restoreSessionIfAny()){
+  mountMascot('mascotLoginSlot', 'wave');
+  showExamInstructionsModal();
+}
+document.getElementById('btnShowInstructions').addEventListener('click', showExamInstructionsModal);
+document.getElementById('btnCheck').addEventListener('click', checkId);
+document.getElementById('btnStart').addEventListener('click', startExam);
+document.getElementById('btnSubmit').addEventListener('click', ()=> submitAnswers(false));
+document.getElementById('btnMute').addEventListener('click', toggleSound);
+(function initMuteIcon(){
+  document.getElementById('soundIconOn').classList.toggle('hidden', !soundEnabled);
+  document.getElementById('soundIconOff').classList.toggle('hidden', soundEnabled);
+  document.getElementById('btnMute').classList.toggle('muted', !soundEnabled);
+})();
+</script>
+</body>
+</html>
